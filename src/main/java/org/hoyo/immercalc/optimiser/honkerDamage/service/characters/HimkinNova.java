@@ -51,6 +51,7 @@ public class HimkinNova implements CharacterDmgCalculator, ActionDecisionMaker {
 
     @Override
     public List<TurnRecord> actionDecision(PriorityQueue<RotationMember> rotationQueue, RotationMember turnOwner, Team team, int turnNumber) {
+        List<TurnRecord> turnRecords = new ArrayList<>();
         switch (turnOwner.getAvatarId()) {
             case AVATAR_ID -> {
                 // himkin
@@ -65,21 +66,26 @@ public class HimkinNova implements CharacterDmgCalculator, ActionDecisionMaker {
                 // greg
                 if(turnOwner.getCurrentEnergy() == turnOwner.getMaxEnergy()){
                     greg.ult(turnOwner, team, turnNumber);
+                    // TODO edit the turn record to contain dmgdesc-dmg map
+                    turnRecords.add(TurnRecord.forCharacterTurn(turnNumber, turnOwner, "Greg uses ult"));
                 }
                 if(team.getSkillPoints() > 3){
                     greg.skill(turnOwner, rotationQueue, team, AVATAR_ID, turnNumber); // TODO add this to the turn order list
+                    turnRecords.add(TurnRecord.forCharacterTurn(turnNumber, turnOwner, "Greg uses skill on Himkin"));
                 } else {
                     greg.basic(turnOwner, team, turnNumber);
+                    turnRecords.add(TurnRecord.forCharacterTurn(turnNumber, turnOwner, "Greg uses basic attack"));
                 }
                 if(turnOwner.getCurrentEnergy() == turnOwner.getMaxEnergy()){
                     greg.ult(turnOwner, team, turnNumber);
+                    turnRecords.add(TurnRecord.forCharacterTurn(turnNumber, turnOwner, "Greg uses ult"));
                 }
             }
             case "soulDragon" -> {
                 // check for
             }
         }
-        return List.of();
+        return turnRecords;
     }
 
     @Override
