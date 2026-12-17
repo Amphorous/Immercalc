@@ -1,8 +1,8 @@
 spring:
   neo4j:
-    uri: bolt://philia.home:7687
+    uri: bolt://${PHILIA_HOST:192.168.29.105}:7687
   mongodb:
-    host: philia.home
+    host: ${PHILIA_HOST:192.168.29.105}
   data:
     redis:
-      host: philia.home
+      host: ${PHILIA_HOST:192.168.29.105}
