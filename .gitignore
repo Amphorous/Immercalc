@@ -37,3 +37,7 @@ out/
 .vscode/
 /scratch
 CLAUDE.md
+
+### Machine-specific ###
+.env
+/logs/

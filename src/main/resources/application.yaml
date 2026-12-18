@@ -3,6 +3,13 @@ application:
   version: 1.0.0
 
 spring:
+  # Machine-specific values (database addresses, ports, log folder) come from env files:
+  # first ../remuria.env, shared by all the repos, then this repo's own .env, which wins.
+  # Real environment variables (as set by Docker) beat both. With neither file, it's localhost.
+  config:
+    import:
+      - optional:file:../remuria.env[.properties]
+      - optional:file:.env[.properties]
   application:
     name: immercalc
 
@@ -15,20 +22,20 @@ spring:
   # keys are deprecated (error level) in favor of spring.mongodb.*.
   # auto-index-creation has no such replacement, so it stays put.
   mongodb:
-    host: ${SPRING_DATA_MONGODB_HOST:mongo-orexis}
-    port: 27017
-    database: hsrdbmongo
+    host: ${SPRING_DATA_MONGODB_HOST:${DB_HOST:localhost}}
+    port: ${SPRING_DATA_MONGODB_PORT:27017}
+    database: ${SPRING_DATA_MONGODB_DATABASE:hsrdbmongo}
   data:
     mongodb:
       auto-index-creation: true
     redis:
-      host: ${SPRING_DATA_REDIS_HOST:redis-orexis}
-      port: 6379
+      host: ${SPRING_DATA_REDIS_HOST:${DB_HOST:localhost}}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
     neo4j:
       database: neo4j
 
   neo4j:
-    uri: ${SPRING_DATA_NEO4J_URI:bolt://neo4j-orexis:7687}
+    uri: ${SPRING_DATA_NEO4J_URI:bolt://${DB_HOST:localhost}:7687}
     authentication:
       username: ${SPRING_DATA_NEO4J_AUTHENTICATION_USERNAME:neo4j}
       password: ${SPRING_DATA_NEO4J_AUTHENTICATION_PASSWORD:frozenapp12}
@@ -50,13 +57,13 @@ spring:
         write-dates-as-timestamps: false
 
 server:
-  port: 8083
+  port: ${IMMERCALC_PORT:8083}
 
 # Eureka Client Configuration
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: ${EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE:http://localhost:${DELPHI_PORT:8761}/eureka/}
     register-with-eureka: true
     fetch-registry: true
   instance:
@@ -73,4 +80,4 @@ management:
 
 logging:
   file:
-    name: /app/logs/${spring.application.name}.log
+    name: ${LOG_DIR:./logs}/${spring.application.name}.log
